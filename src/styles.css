@@ -311,3 +311,11 @@ progress::-moz-progress-bar { background: var(--teal); }
   .goal-row .icon-button { width: 30px; }
   .lesson-detail, .references, .question, .studies, .agenda-editor { padding: 14px; }
 }
+
+.atlas-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: 1rem; }
+.atlas-layout figure { margin: 0; }
+.atlas-plate { width: 100%; max-height: 405px; background: var(--background, #0b1422); border-radius: 12px; }
+.atlas-plate path { cursor: pointer; }
+.atlas-labels .finding { margin-top: 1rem; }
+.atlas-labels .finding h2 { margin-top: 0; }
+@media (max-width: 650px) { .atlas-layout { grid-template-columns: 1fr; } }

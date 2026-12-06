@@ -10,10 +10,17 @@
 - Persistencia en IndexedDB, historial, errores para repasar y copia de respaldo JSON con validación y confirmación de restauración.
 - Pruebas unitarias y de navegador. Flujos de GitHub Actions para revisión y publicación manual.
 
-## Fase 2 · Cobertura clínica y académica
+## Fase 2 · Primera entrega de 0.2.0
+
+- Atlas arterial y venoso esquemático con cinco láminas, incluida una sección axial de pierna. Pendientes los cortes de las demás extremidades y los abordajes operatorios ilustrados.
+- Trauma y fasciotomías ampliados con preparación, reparos, instrumental, vigilancia, medición compartimental y discusión oral. Pendientes las clasificaciones detalladas por región, los diagramas de reparación y los abordajes ilustrados por territorio.
+- Caso avanzado con hallazgos por etapas. Pendientes simulación ramificada, más preguntas y evaluaciones acumulativas.
+- Notas, marcadores y agenda de repaso por caso. El seguimiento actual registra lectura e intentos de práctica. Queda pendiente validar competencias con rúbricas supervisadas.
+
+## Siguiente entrega · Cobertura clínica y académica
 
 - Revisar las lecciones con el equipo local y registrar estado de aprobación, revisor y fecha. Incorporar el programa oficial de residencia cuando esté disponible.
-- Ampliar ciencias básicas, patologías vasculares, atlas quirúrgico y catálogo ilustrado de instrumental. Incorporar medición compartimental y método de Whitesides como material para entrenamiento supervisado.
+- Ampliar ciencias básicas, patologías vasculares, atlas quirúrgico y catálogo ilustrado de instrumental. Completar los módulos de fundamentos y amputaciones, con perfusión, selección de nivel, colgajos, instrumental y rehabilitación.
 - Incorporar clasificaciones y calculadoras, validando fórmulas, límites, unidades y resultados con conjuntos de referencia.
 - Construir el buscador farmacológico tras validar fuentes, dosis y ajustes. Identificar de forma explícita los protocolos institucionales cuando estén autorizados.
 - Añadir imágenes multiplanares autorizadas, ondas Doppler y más simulaciones de guardia con decisiones ramificadas.
@@ -21,7 +28,7 @@
 ## Fase 3 · Seguimiento avanzado y actualización
 
 - Añadir plantillas para presentación de pacientes y bitácora quirúrgica con identificadores anónimos.
-- Desarrollar tarjetas, repaso espaciado, exámenes acumulativos, preguntas abiertas, glosario y competencias para transición a R2.
+- Desarrollar tarjetas independientes, exámenes acumulativos, preguntas abiertas, glosario fuera del atlas y rúbricas de competencias para transición a R2.
 - Publicar un catálogo de literatura con DOI o PMID, autoría, fecha, evidencia y pertinencia clínica. Programar la recopilación periódica con revisión humana antes de incorporar nuevas recomendaciones.
 - Ampliar las comprobaciones en Android, Windows instalado, tabletas y lectores de pantalla.
 

@@ -1,4 +1,4 @@
-import { initialProgress, progressSchema } from './model'
+import { initialProgress, migrateProgress, progressSchema } from './model'
 import type { Progress } from './model'
 
 export const databaseName = 'vascular-r1'
@@ -26,7 +26,7 @@ export async function updateProgress(change?: (current: Progress) => Progress): 
       let failure: unknown
       request.onsuccess = () => {
         try {
-          const current = request.result === undefined ? initialProgress() : progressSchema.parse(request.result)
+          const current = request.result === undefined ? initialProgress() : migrateProgress(request.result)
           next = change ? progressSchema.parse(change(current)) : current
           if (change) store.put(next, key)
         } catch (error) {

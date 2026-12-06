@@ -3,6 +3,7 @@ import { ArrowRight, ChartNoAxesColumnIncreasing, Download, History, Upload } fr
 import { cases } from '../content/cases'
 import { lessons } from '../content/lessons'
 import { EmptyState, IconBox, PageHeading, Pill } from '../components/ui'
+import { formatDate, localDate, reviewDate } from '../lib/study'
 import { readBackup } from '../lib/model'
 import type { Progress } from '../lib/model'
 import type { SaveProgress } from './Library'
@@ -27,6 +28,11 @@ export function ProgressPage({ data, save }: { data: Progress; save: SaveProgres
   const attempts = [...data.attempts].sort((a, b) => b.completedAt.localeCompare(a.completedAt))
   const dateFormat = new Intl.DateTimeFormat('es-SV', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/El_Salvador' })
   const completed = lessons.filter(lesson => data.completed.includes(lesson.id))
+  const today = localDate(new Date())
+  const reviews = cases.flatMap(item => {
+    const date = reviewDate(attempts, item.id)
+    return date ? [{ item, date }] : []
+  }).sort((a, b) => a.date.localeCompare(b.date))
   const skills = lessons.filter(lesson => lesson.priority)
   async function choose(file?: File) {
     setBackup(undefined)
@@ -47,8 +53,7 @@ export function ProgressPage({ data, save }: { data: Progress; save: SaveProgres
       <section className="surface lesson-detail"><h2>Ruta inicial hacia R2</h2><p>{completed.length} de {lessons.length} temas estudiados. El avance registra tu estudio personal.</p>
         <progress aria-label="Progreso de lectura" value={completed.length} max={lessons.length} />
         <div className="progress-topics">{skills.map(lesson => {
-          const related = cases.find(item => item.lesson === lesson.id)
-          const practice = related ? attempts.filter(attempt => attempt.caseId === related.id) : []
+          const practice = attempts.filter(attempt => cases.some(item => item.lesson === lesson.id && item.id === attempt.caseId))
           return <a key={lesson.id} href={'#/biblioteca/' + lesson.id}><span><strong>{lesson.title}</strong><small>{data.completed.includes(lesson.id) ? 'Tema estudiado' : 'Lectura pendiente'} · {practice.length ? practice.length + ' intentos' : 'Práctica pendiente'}</small></span><ArrowRight size={17} /></a>
         })}</div>
       </section>
@@ -69,6 +74,13 @@ export function ProgressPage({ data, save }: { data: Progress; save: SaveProgres
         </div></div>}
       </section>
     </div>
+    <section className="surface lesson-detail" aria-labelledby="review-title">
+      <h2 id="review-title">Repaso espaciado</h2>
+      <p>El próximo repaso se calcula con los intentos del caso. Los errores acortan el intervalo a un día y los aciertos consecutivos lo amplían.</p>
+      {reviews.length ? <div className="progress-topics">{reviews.map(({ item, date }) => <a key={item.id} href={'#/evaluacion/' + item.id}>
+        <span><strong>{item.title}</strong><small>{date <= today ? 'Listo para repasar' : formatDate(date, { dateStyle: 'medium' })}</small></span><ArrowRight size={17} />
+      </a>)}</div> : <a className="text-link" href="#/evaluacion">Iniciar una evaluación <ArrowRight size={16} /></a>}
+    </section>
     <section className="dashboard-section" aria-labelledby="history-title">
       <div className="section-heading"><h2 id="history-title">Historial de intentos</h2><a href="#/simulador" className="text-link">Abrir simulador <ArrowRight size={17} /></a></div>
       {!attempts.length ? <EmptyState title="Todavía no hay intentos" description="Al finalizar un caso, tu puntuación y tus errores aparecerán aquí." /> : <div className="surface rows">{attempts.map(attempt => {

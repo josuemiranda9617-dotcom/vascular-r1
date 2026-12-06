@@ -32,6 +32,7 @@ export function Simulator({ item, save, evaluation }: { item: ClinicalCase; save
   const heading = useRef<HTMLHeadingElement>(null)
   const route = evaluation ? '/evaluacion' : '/simulador'
   const question = item.questions[answers.length]
+  const availableStudies = item.studies.filter(study => (study.availableAfter ?? 0) <= answers.length)
   const result = done ? scoreCase(item, answers) : null
 
   function reset() {
@@ -77,10 +78,10 @@ export function Simulator({ item, save, evaluation }: { item: ClinicalCase; save
     <EducationalNote />
     {!done && <>
       <section className="surface lesson-detail"><h2>Presentación clínica</h2><p>{item.presentation}</p></section>
-      {!evaluation && item.studies.length > 0 && <section className="surface studies">
+      {!evaluation && availableStudies.length > 0 && <section className="surface studies">
         <h2><Microscope size={20} /> Estudios disponibles</h2>
-        <div className="study-actions">{item.studies.map(study => <button key={study.title} className="button secondary" aria-pressed={studies.includes(study.title)} onClick={() => setStudies(current => current.includes(study.title) ? current.filter(title => title !== study.title) : [...current, study.title])}>{study.title}</button>)}</div>
-        {item.studies.filter(study => studies.includes(study.title)).map(study => <div className="finding" key={study.title}><h3>{study.title}</h3><p>{study.finding}</p>
+        <div className="study-actions">{availableStudies.map(study => <button key={study.title} className="button secondary" aria-pressed={studies.includes(study.title)} onClick={() => setStudies(current => current.includes(study.title) ? current.filter(title => title !== study.title) : [...current, study.title])}>{study.title}</button>)}</div>
+        {availableStudies.filter(study => studies.includes(study.title)).map(study => <div className="finding" key={study.title}><h3>{study.title}</h3><p>{study.finding}</p>
           {study.image && <figure><img src={base + 'images/angio-simulada.png'} alt="Reconstrucción didáctica en dos paneles. La columna de contraste es continua en el panel izquierdo y presenta una interrupción focal a la altura de la rodilla en el derecho." /><figcaption>Esquema original de angio-TAC simulada. Sin imágenes de pacientes.</figcaption></figure>}
         </div>)}
       </section>}
