@@ -1,6 +1,6 @@
 # VASCULAR R1
 
-PWA de estudio para la residencia de Cirugía Vascular Periférica y Terapia Endovascular del Hospital Nacional Zacamil, El Salvador. La versión inicial incluye biblioteca, consulta de guardia, tres casos ficticios, evaluaciones por caso, agenda académica y progreso local.
+PWA de estudio para la residencia de Cirugía Vascular Periférica y Terapia Endovascular del Hospital Nacional Zacamil, El Salvador. La versión 0.2.0 en revisión amplía el estudio de anatomía vascular, trauma y fasciotomías. La biblioteca incluye un atlas SVG, marcadores de lectura y notas personales. El simulador ofrece cuatro casos y el progreso programa repasos según los intentos.
 
 ## Instalación local
 
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-Abre la dirección de vista previa en Chrome. Deja que termine la primera carga con conexión y usa el botón **Instalar** o el menú de Chrome. El contenido integrado, fuentes e ilustraciones quedan disponibles desde el service worker. Los enlaces bibliográficos externos requieren internet. El almacenamiento es por origen y perfil del navegador. Desde **Mi progreso** puedes exportar un JSON o importarlo en otro dispositivo. La restauración confirmada reemplaza la copia local.
+Abre la dirección de vista previa en Chrome. Deja que termine la primera carga con conexión y usa el botón **Instalar** o el menú de Chrome. El contenido integrado, fuentes e ilustraciones quedan disponibles desde el service worker. Los enlaces bibliográficos externos requieren internet. El almacenamiento es por origen y perfil del navegador. Desde **Mi progreso** puedes exportar un JSON o importarlo en otro dispositivo. La restauración confirmada reemplaza la copia local. La versión 0.2.0 lee el progreso y los respaldos v1 y exporta en formato v2, que incluye notas y marcadores.
 
 ## Verificación
 
@@ -52,14 +52,14 @@ El flujo de publicación se ejecuta manualmente desde `main`. La compilación de
 
 ## Alcance clínico y calendario
 
-**Pendiente de validación clínica local en toda la versión 0.1.0.** El material se publica para estudio y simulación. Para la atención de pacientes, consulta los protocolos institucionales y al equipo supervisor. La práctica quirúrgica requiere supervisión.
+**Pendiente de validación clínica local en toda la versión 0.2.0.** El material se publica para estudio y simulación. Para la atención de pacientes, consulta los protocolos institucionales y al equipo supervisor. La práctica quirúrgica requiere supervisión.
 
 | Material incluido | Pendiente de revisión por el equipo local |
 | --- | --- |
 | Trauma vascular e isquemia arterial aguda | Evaluación inicial, criterios de urgencia, decisiones sobre estudios y manejo, clasificación de Rutherford y extractos de consulta de guardia. |
 | Fasciotomías, amputaciones y acceso arterial femoral | Indicaciones y preparación, anatomía aplicada, vigilancia posterior y compatibilidad con los protocolos institucionales. |
-| Anatomía arterial de miembro inferior | Exactitud anatómica, alcance del material y correspondencia con el esquema ilustrado. |
+| Atlas vascular y anatomía arterial de miembro inferior | Cinco láminas seleccionables, relaciones vasculonerviosas, variantes y corte axial de pierna. Verificar orientación, estructuras y alcance con un especialista. |
 | Doppler arterial y venoso y lectura inicial de angio-TAC | Terminología, interpretación, límites de los estudios y esquema de angio-TAC simulada. |
-| Tres casos ficticios y sus evaluaciones | Trauma en fosa poplítea, dolor progresivo tras una fractura y elección de nivel de amputación. Revisar hallazgos, respuestas esperadas, retroalimentación y guías de examen oral. |
+| Cuatro casos ficticios y sus evaluaciones | Trauma en fosa poplítea, dolor progresivo tras una fractura, elección de nivel de amputación y deterioro tras luxación de rodilla. Revisar hallazgos, respuestas esperadas, retroalimentación y guías de examen oral. |
 
 La agenda de enero y febrero de 2027 es editable y provisional hasta recibir el programa oficial. Guarda únicamente objetivos académicos, respuestas e indicadores de estudio. Consulta [ROADMAP.md](ROADMAP.md) para ver los módulos previstos.

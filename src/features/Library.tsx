@@ -22,7 +22,7 @@ export function Library({ data, preparation = false }: { data: Progress; prepara
 
   return <>
     <PageHeading icon={preparation ? Scissors : BookOpen} title={preparation ? 'Preparación quirúrgica' : 'Biblioteca vascular'} description={preparation ? 'Revisa la anatomía aplicada y prepara la discusión con tu supervisor.' : 'Estudia los fundamentos de cirugía vascular a tu ritmo.'}>
-      {preparation ? <a href="#/biblioteca" className="button secondary"><ArrowLeft size={17} /> Biblioteca</a> : <a href="#/biblioteca/preparacion" className="button secondary"><Scissors size={17} /> Preparación quirúrgica</a>}
+      {preparation ? <a href="#/biblioteca" className="button secondary"><ArrowLeft size={17} /> Biblioteca</a> : <><a href="#/atlas" className="button secondary">Atlas vascular</a><a href="#/biblioteca/preparacion" className="button secondary"><Scissors size={17} /> Preparación quirúrgica</a></>}
     </PageHeading>
     {preparation && <EducationalNote surgical />}
     <div className="filter-bar">
@@ -44,11 +44,25 @@ export function LessonDetail({ lesson, data, save }: { lesson: Lesson; data: Pro
   const [busy, setBusy] = useState(false)
   const done = data.completed.includes(lesson.id)
   const saved = data.saved.includes(lesson.id)
-  const clinicalCase = cases.find(item => item.lesson === lesson.id)
+  const annotation = data.annotations.find(entry => entry.lesson === lesson.id)
+  const [draft, setDraft] = useState<string>()
+  const [quick, setQuick] = useState(false)
+  const clinicalCases = cases.filter(item => item.lesson === lesson.id)
   const surgical = lesson.category === 'Técnicas quirúrgicas'
   async function toggle(key: 'saved' | 'completed') {
     setBusy(true)
     await save(current => ({ ...current, [key]: toggleId(current[key], lesson.id) }))
+    setBusy(false)
+  }
+  async function annotate(change: { note?: string; section?: number }) {
+    setBusy(true)
+    const success = await save(current => {
+      const previous = current.annotations.find(entry => entry.lesson === lesson.id)
+      const updated = { lesson: lesson.id, note: previous?.note ?? '', section: previous?.section, ...change }
+      const remaining = current.annotations.filter(entry => entry.lesson !== lesson.id)
+      return { ...current, annotations: updated.note || updated.section !== undefined ? [...remaining, updated] : remaining }
+    })
+    if (success && change.note !== undefined) setDraft(undefined)
     setBusy(false)
   }
   return <div className="reading-area">
@@ -58,16 +72,38 @@ export function LessonDetail({ lesson, data, save }: { lesson: Lesson; data: Pro
     </PageHeading>
     <div className="detail-meta"><Pill accent={lesson.accent}>{lesson.category}</Pill><TimeLabel minutes={lesson.minutes} />{done && <DonePill />}</div>
     <EducationalNote surgical={surgical} />
-    <article className="surface lesson-detail">
+    {lesson.guard && <div className="detail-actions"><button className="button secondary" aria-pressed={quick} onClick={() => setQuick(!quick)}>Consulta rápida</button></div>}
+    {quick && <section className="surface lesson-detail"><h2>Claves de guardia</h2><ul>{lesson.guard?.map(point => <li key={point}>{point}</li>)}</ul></section>}
+    {!quick && <article className="surface lesson-detail">
+      {annotation?.section !== undefined && <button className="button secondary" onClick={() => {
+        const heading = document.getElementById('lesson-section-' + annotation.section)
+        heading?.focus()
+        heading?.scrollIntoView({ block: 'center' })
+      }}>Continuar lectura</button>}
       {lesson.sections.map((section, index) => <section key={section.title}>
-        <h2>{section.title}</h2><p>{section.text}</p>
+        <h2 tabIndex={-1} id={'lesson-section-' + index}>{section.title}</h2><p>{section.text}</p>
+        <button className="filter" type="button" aria-label={'Marcar lectura en ' + section.title}
+          aria-pressed={annotation?.section === index} disabled={busy}
+          onClick={() => void annotate({ section: annotation?.section === index ? undefined : index })}>
+          {annotation?.section === index ? 'Marcador activo' : 'Marcar lectura'}
+        </button>
         {lesson.id === 'anatomia-arterial' && index === 0 && <figure><img src={base + 'images/arterias-pierna.png'} alt="Mapa del trayecto arterial desde la femoral común. La femoral profunda se bifurca en el muslo. La femoral continúa como poplítea tras el hiato del aductor y se divide en tibial anterior y tronco tibioperoneo." /><figcaption>Esquema original del eje arterial. Trayecto simplificado, sin escala.</figcaption></figure>}
       </section>)}
-    </article>
+    </article>}
+    <section className="surface lesson-detail">
+      <h2>Notas personales</h2>
+      <label className="form-field">Nota de estudio
+        <textarea rows={3} maxLength={1200} value={draft ?? annotation?.note ?? ''} placeholder="Escribe conceptos de estudio sin datos de pacientes."
+          onChange={event => setDraft(event.target.value)} disabled={busy} />
+      </label>
+      <button className="button secondary" disabled={busy || draft === undefined} onClick={() => void annotate({ note: draft?.trim() ?? '' })}>Guardar nota</button>
+    </section>
+    {['anatomia-arterial', 'fasciotomias', 'trauma'].includes(lesson.id) && <p><a className="text-link" href="#/atlas">Explorar el atlas vascular <ArrowRight size={16} /></a></p>}
+    {['anatomia-arterial', 'fasciotomias', 'trauma'].includes(lesson.id) && <p>Última revisión editorial: 6 de diciembre de 2026.</p>}
     <References ids={lesson.references} />
     <div className="detail-actions">
       <button className="button primary" disabled={busy} onClick={() => void toggle('completed')}><Check size={18} /> {done ? 'Marcar como pendiente' : 'Marcar como estudiado'}</button>
-      {clinicalCase && <a className="button secondary" href={'#/simulador/' + clinicalCase.id}><FlaskConical size={18} /> Practicar caso</a>}
+      {clinicalCases.map(item => <a key={item.id} className="button secondary" href={'#/simulador/' + item.id}><FlaskConical size={18} /> {clinicalCases.length === 1 ? 'Practicar caso' : item.title}</a>)}
     </div>
   </div>
 }

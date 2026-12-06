@@ -28,3 +28,21 @@ it('deja intacto el registro si falla la validación de una transacción', async
   await expect(updateProgress(data => ({ ...data, saved: ['trauma', 'trauma'] }))).rejects.toThrow()
   expect((await updateProgress()).saved).toEqual(['trauma'])
 })
+
+it('abre progreso de la v0.1 y conserva sus datos al guardar anotaciones', async () => {
+  const oldProgress = {
+    version: 1, completed: ['trauma'], saved: ['fasciotomias'], objectives: [],
+    attempts: [{ id: 'historico', caseId: 'guardia-trauma', mode: 'simulacion', completedAt: '2027-02-01T12:00:00Z', score: 2, answers: [1, 1, 0], errors: [1] }],
+  }
+  await new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open(databaseName, 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('academic').put(oldProgress, 'progress')
+    request.onsuccess = () => { request.result.close(); resolve() }
+    request.onerror = () => reject(request.error)
+  })
+  const migrated = { ...oldProgress, version: 2, annotations: [] }
+  expect(await updateProgress()).toEqual(migrated)
+  const annotations = [{ lesson: 'trauma', note: 'Repasar reparación', section: 1 }]
+  await updateProgress(data => ({ ...data, annotations }))
+  expect(await updateProgress()).toEqual({ ...migrated, annotations })
+})

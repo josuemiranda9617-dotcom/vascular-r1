@@ -1,4 +1,5 @@
 import type { ReferenceId } from './references'
+import { advanced } from './advanced'
 
 export type Accent = 'red' | 'teal' | 'amber' | 'blue' | 'purple'
 export const categories = ['Emergencias', 'Ciencias básicas', 'Técnicas quirúrgicas', 'Imágenes'] as const
@@ -26,7 +27,7 @@ export const lessons: Lesson[] = [
       { title: 'Mecanismos y fisiopatología', text: 'Las heridas penetrantes pueden lesionar directamente la pared vascular. En el trauma cerrado, la tracción o compresión puede producir lesión intimal y trombosis incluso con una herida externa pequeña. Una lesión venosa concomitante puede agravar la hemorragia y el edema.' },
       { title: 'Examen y diagnóstico diferencial', text: 'Documenta perfusión, temperatura, pulsos o señales Doppler, fuerza y sensibilidad antes y después de una intervención sobre la extremidad. La asimetría de pulsos orienta, pero un pulso palpable puede coexistir con una lesión parcial. Considera lesión nerviosa, fractura, vasoespasmo y síndrome compartimental.' },
       { title: 'Estudios, decisiones y vigilancia', text: 'La angio-TAC ayuda a localizar y caracterizar lesiones cuando el estado clínico lo permite. En una lesión con hemorragia amenazante, las prioridades son el control de la hemorragia, la reanimación y la coordinación urgente con el equipo quirúrgico. Después del tratamiento, compara el examen neurovascular con el basal y vigila deterioro de la perfusión o signos compartimentales.' },
-    ], references: ['trauma'],
+    ], references: ['trauma', 'brazilTrauma'],
   },
   {
     id: 'fasciotomias', title: 'Fasciotomías', category: 'Técnicas quirúrgicas', minutes: 12, accent: 'teal', priority: true,
@@ -36,7 +37,7 @@ export const lessons: Lesson[] = [
       { title: 'Indicación y anatomía aplicada', text: 'El aumento de presión dentro de un compartimento puede comprometer la perfusión tisular. Para preparar una discusión supervisada, identifica en una sección de la pierna los compartimentos anterior, lateral, posterior superficial y posterior profundo. En el antebrazo, revisa compartimentos volar, dorsal y lateral, y la relación con nervios mediano, ulnar y radial.' },
       { title: 'Preparación y objetivos operatorios', text: 'Verifica lado, mecanismo, examen basal, estructuras en riesgo y disponibilidad de material para manejo de la herida. El equipo supervisor determina posicionamiento, abordajes y extensión para liberar todos los compartimentos afectados. La práctica técnica y la medición de presiones requieren entrenamiento supervisado, equipo calibrado y protocolo local.' },
       { title: 'Cuidados posoperatorios', text: 'Documenta perfusión y función distal, tejidos de viabilidad dudosa y el plan de reevaluación. El seguimiento de la herida, el desbridamiento cuando corresponda y la estrategia de cierre requieren valoración seriada del equipo.' },
-    ], references: ['compartment', 'trauma'],
+    ], references: ['compartment', 'whitesides', 'trauma'],
   },
   {
     id: 'amputaciones', title: 'Amputaciones', category: 'Técnicas quirúrgicas', minutes: 14, accent: 'amber', priority: true,
@@ -91,3 +92,9 @@ export const lessons: Lesson[] = [
     ], references: ['trauma', 'ischemia'],
   },
 ]
+
+// Keep legacy lesson IDs stable for completion, bookmarks and agenda links.
+for (const lesson of lessons) {
+  const extension = advanced[lesson.id]
+  if (extension) lesson.sections = [...lesson.sections, ...extension]
+}

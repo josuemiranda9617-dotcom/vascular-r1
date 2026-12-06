@@ -22,3 +22,9 @@ Aplicación educativa para la residencia de Cirugía Vascular Periférica y Tera
 - Basa la bibliografía en PubMed, ESVS, SVS, Journal of Vascular Surgery y organismos oficiales, además de Rutherford’s Vascular Surgery and Endovascular Therapy, Rich’s Vascular Trauma y Zollinger’s Atlas of Surgical Operations. Respeta derechos de autor. Registra autoría, fecha, DOI o PMID, fuente original, nivel de evidencia y relevancia. Las actualizaciones de recomendaciones terapéuticas requieren revisión humana y trazabilidad.
 - Protege el repositorio y el almacenamiento: excluye claves API, datos confidenciales y documentos de pacientes. Etiqueta el estado de revisión clínica y el origen institucional o internacional de cada recomendación. Documenta las limitaciones.
 - Comprueba compilación, pruebas unitarias, navegación, búsqueda, almacenamiento, móvil, accesibilidad, instalación y uso sin conexión. Actualiza README.md y ROADMAP.md. Entrega los cambios en una rama para revisión antes de integrar a main.
+
+## Evolución desde 0.2.0
+
+- Mantén los identificadores de lecciones, casos y preguntas vinculados a progreso histórico. Conserva el orden de las secciones existentes mientras las copias usen marcadores por índice. Si una revisión cambia ese orden, migra los marcadores.
+- Conserva la lectura de registros IndexedDB y copias JSON v1. Añade pruebas de restauración cuando evolucione el esquema. Trata las notas como material académico local y evita introducir datos de pacientes.
+- Identifica autoría y orientación de cada lámina. Comprueba selección con teclado y tacto, accesibilidad sin depender del color y efecto de las actualizaciones sobre el uso sin conexión.

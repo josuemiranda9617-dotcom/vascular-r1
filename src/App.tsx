@@ -4,6 +4,7 @@ import { Shell } from './components/Shell'
 import { EmptyState } from './components/ui'
 import { cases } from './content/cases'
 import { lessons } from './content/lessons'
+import { Atlas } from './features/Atlas'
 import { Agenda } from './features/Agenda'
 import { Dashboard } from './features/Dashboard'
 import { Guard, LessonDetail, Library } from './features/Library'
@@ -93,6 +94,8 @@ export function App() {
     screen = clinicalCase ? <Simulator key={path} item={clinicalCase} save={save} evaluation={evaluation} /> : <SimulatorList evaluation={evaluation} />
   } else if (validSectionPath && area === 'agenda' && (!item || /^\d{4}-(0[1-9]|1[0-2])$/.test(item))) {
     screen = <Agenda data={data} save={save} selectedMonth={item} />
+  } else if (path === '/atlas') {
+    screen = <Atlas />
   } else if (path === '/guardia') {
     screen = <Guard />
   } else if (path === '/progreso') {

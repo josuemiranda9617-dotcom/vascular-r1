@@ -73,7 +73,7 @@ test('permite decidir y revisar un caso con historial y errores', async ({ page 
   await page.getByRole('button', { name: 'Comparar con la guía' }).click()
   await expect(page.getByText(/Incluye mecanismo y hora del trauma/)).toBeVisible()
   await page.getByRole('link', { name: 'Ver historial' }).click()
-  await page.getByText('Trauma en fosa poplítea', { exact: true }).click()
+  await page.getByRole('region', { name: 'Historial de intentos' }).getByText('Trauma en fosa poplítea', { exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Errores para repasar' })).toBeVisible()
   await page.goto('./#/evaluacion/guardia-trauma')
   await expect(page.getByRole('heading', { name: 'Estudios disponibles' })).toHaveCount(0)
@@ -177,14 +177,14 @@ test('valida manifest e iconos y abre módulos sin conexión', async ({ page, co
   await expect(page.getByRole('heading', { name: 'Resultado · 2/2' })).toBeVisible()
   await page.getByRole('link', { name: 'Ver historial' }).click()
   await page.reload()
-  await expect(page.getByText('Discusión del nivel de amputación', { exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Historial de intentos' }).getByText('Discusión del nivel de amputación', { exact: true })).toBeVisible()
 })
 
 test('no desborda el viewport y cumple comprobaciones automáticas de accesibilidad', async ({ page }) => {
   for (const [path, heading] of [
     ['./', /Tu residencia vascular/], ['./#/biblioteca', /Biblioteca vascular/],
     ['./#/simulador/guardia-trauma', /Trauma en fosa poplítea/], ['./#/agenda', /Agenda académica/],
-    ['./#/progreso', /Mi progreso/],
+    ['./#/progreso', /Mi progreso/], ['./#/atlas', /Atlas vascular/],
   ] as const) {
     await page.goto(path)
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible()
@@ -192,4 +192,39 @@ test('no desborda el viewport y cumple comprobaciones automáticas de accesibili
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(result.violations.map(item => ({ rule: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([])
   }
+})
+
+test('explora el atlas y retoma notas y marcadores sin conexión', async ({ page, context }) => {
+  await page.goto('./#/atlas')
+  await expect(page.getByRole('heading', { name: 'Atlas vascular' })).toBeVisible()
+  await page.getByLabel('Región anatómica').selectOption({ label: 'Compartimentos de pierna' })
+  await page.getByRole('button', { name: 'Posterior profundo', exact: true }).click()
+  await expect(page.getByText('Deep posterior compartment', { exact: true })).toBeVisible()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Atlas vascular' })).toBeVisible()
+  await page.goto('./#/biblioteca/trauma')
+  await page.getByRole('button', { name: 'Marcar lectura en Mecanismos y fisiopatología' }).click()
+  await expect(page.getByRole('button', { name: 'Continuar lectura' })).toBeVisible()
+  await page.getByLabel('Nota de estudio').fill('Repasar patrones de lesión')
+  await page.getByRole('button', { name: 'Guardar nota' }).click()
+  await expect(page.getByRole('button', { name: 'Guardar nota' })).toBeDisabled()
+  await page.reload()
+  await expect(page.getByLabel('Nota de estudio')).toHaveValue('Repasar patrones de lesión')
+  await page.getByRole('button', { name: 'Continuar lectura' }).click()
+  await expect(page.getByRole('heading', { name: 'Mecanismos y fisiopatología' })).toBeFocused()
+})
+
+test('desbloquea estudios del caso avanzado según el avance', async ({ page }) => {
+  await page.goto('./#/simulador/reperfusion-rodilla')
+  await expect(page.getByRole('button', { name: 'Interrogatorio dirigido' })).toBeVisible()
+  await page.getByRole('button', { name: 'Examen neurovascular' }).click()
+  await expect(page.getByText('Pie más frío', { exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Presiones Doppler' })).toHaveCount(0)
+  await page.getByRole('radio').first().check()
+  await page.getByRole('button', { name: 'Siguiente pregunta' }).click()
+  await expect(page.getByRole('button', { name: 'Presiones Doppler' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Diagnóstico', exact: true })).toHaveCount(0)
 })

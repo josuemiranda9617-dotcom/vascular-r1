@@ -27,7 +27,7 @@ const attemptSchema = z.strictObject({
 }, 'Intento inconsistente')
 export type Attempt = z.infer<typeof attemptSchema>
 
-export const progressSchema = z.strictObject({
+const legacySchema = z.strictObject({
   version: z.literal(1),
   completed: z.array(z.string().min(1).max(100)).max(2000),
   saved: z.array(z.string().min(1).max(100)).max(2000),
@@ -40,11 +40,31 @@ export const progressSchema = z.strictObject({
   && new Set(data.attempts.map(item => item.id)).size === data.attempts.length
 ), 'Identificadores duplicados')
 
+const annotationSchema = z.strictObject({
+  lesson: z.string().min(1).max(100),
+  note: z.string().max(1200),
+  section: z.number().int().nonnegative().optional(),
+})
+
+export const progressSchema = z.strictObject({
+  ...legacySchema.shape,
+  version: z.literal(2),
+  annotations: z.array(annotationSchema).max(100),
+}).refine(({ version: _, annotations, ...shared }) =>
+  legacySchema.safeParse({ ...shared, version: 1 }).success &&
+  new Set(annotations.map(annotation => annotation.lesson)).size === annotations.length,
+'Progreso inconsistente')
+
 export type Progress = z.infer<typeof progressSchema>
+
+export function migrateProgress(raw: unknown): Progress {
+  const legacy = legacySchema.safeParse(raw)
+  return legacy.success ? { ...legacy.data, version: 2, annotations: [] } : progressSchema.parse(raw)
+}
 
 export function initialProgress(): Progress {
   return {
-    version: 1, completed: [], saved: [], attempts: [],
+    version: 2, annotations: [], completed: [], saved: [], attempts: [],
     objectives: [
       { id: 'initial-1', title: 'Evaluación inicial del trauma vascular', lesson: 'trauma', date: '2027-01-04', period: 'Diario', done: false },
       { id: 'initial-2', title: 'Repasar anatomía y fasciotomías', lesson: 'fasciotomias', date: '2027-01-11', period: 'Semanal', done: false },
@@ -61,5 +81,5 @@ export function toggleId(ids: string[], id: string) {
 }
 
 export function readBackup(raw: string): Progress {
-  return progressSchema.parse(JSON.parse(raw) as unknown)
+  return migrateProgress(JSON.parse(raw) as unknown)
 }
