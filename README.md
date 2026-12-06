@@ -25,7 +25,7 @@ Abre la dirección de vista previa en Chrome. Deja que termine la primera carga 
 ```sh
 npm run check
 npm test
-npx playwright install chromium
+npx playwright install --no-shell chromium
 npm run test:e2e
 ```
 

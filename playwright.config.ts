@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: '*.spec.ts',
   use: {
     baseURL: 'http://127.0.0.1:4173/vascular-r1/',
+    channel: 'chromium',
     launchOptions: { executablePath: process.env.VASCULAR_CHROMIUM },
     trace: 'retain-on-failure',
   },
